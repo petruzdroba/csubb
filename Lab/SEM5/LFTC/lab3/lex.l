@@ -75,6 +75,11 @@ STRING      \"[^\"\n]*\"
 "struct"    { add_token(36, yytext); }
 "main"      { add_token(37, yytext); }
 
+"daca"      { add_token(38, yytext); }
+"atunci"    { add_token(39, yytext); }
+"sfarsitdaca" { add_token(40, yytext); }
+
+
 "=="        { add_token(19, yytext); }
 "!="        { add_token(20, yytext); }
 "<="        { add_token(23, yytext); }
