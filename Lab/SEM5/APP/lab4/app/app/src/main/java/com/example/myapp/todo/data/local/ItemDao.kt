@@ -1,6 +1,7 @@
 package com.example.myapp.todo.data.local
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -10,21 +11,21 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ItemDao {
-    @Query("SELECT * FROM Items")
+    @Query("SELECT * FROM items")
     fun getAll(): Flow<List<Item>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: Item)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(items: List<Item>)
+    suspend fun insertAll(items: List<Item>)
 
     @Update
-    suspend fun update(item: Item): Int
+    suspend fun update(item: Item)
 
-    @Query("DELETE FROM Items WHERE _id = :id")
-    suspend fun deleteById(id: String): Int
+    @Delete
+    suspend fun delete(item: Item)
 
-    @Query("DELETE FROM Items")
+    @Query("DELETE FROM items")
     suspend fun deleteAll()
 }

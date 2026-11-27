@@ -13,6 +13,8 @@ import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import okio.ByteString
+import com.example.myapp.core.data.remote.DateAdapter
+import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 
 class ItemWsClient(private val okHttpClient: OkHttpClient) {
 
@@ -44,7 +46,10 @@ class ItemWsClient(private val okHttpClient: OkHttpClient) {
         private val onClosed: () -> Unit,
         private val onFailure: () -> Unit
     ) : WebSocketListener() {
-        private val moshi = Moshi.Builder().build()
+        val moshi = Moshi.Builder()
+            .add(DateAdapter())
+            .addLast(KotlinJsonAdapterFactory())
+            .build()
         private val itemEventJsonAdapter: JsonAdapter<ItemEvent> =
             moshi.adapter(ItemEvent::class.java)
 

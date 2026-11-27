@@ -6,4 +6,4 @@ services:
       - "3000:3000"
     restart: unless-stopped
     volumes:
-      - ./public/uploads:/app/public/uploads
+      - ./db:/app/db

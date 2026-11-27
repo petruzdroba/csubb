@@ -1,17 +1,9 @@
-{"text":"a44","userId":"vI1GMkzBza5i82zj","_id":"5jiukIovSHq5rHhA"}
-{"_id":"RCdHQoGzBtGUgkjg","text":"a1111aaaa","userId":"vI1GMkzBza5i82zj"}
-{"_id":"hPOTpXaZ1iCoth7j","text":"a55","userId":"vI1GMkzBza5i82zj"}
-{"_id":"tCc1ltDb8XRPJ2y1","text":"b1","userId":"vI1GMkzBza5i82zz"}
-{"_id":"tCc1ltDb8XRPJ2y2","text":"b2","userId":"vI1GMkzBza5i82zz"}
-{"_id":"tCc1ltDb8XRPJ2yn","text":"a2rrr","userId":"vI1GMkzBza5i82zj"}
-{"text":"a333","userId":"vI1GMkzBza5i82zj","_id":"xaDRAPTAzvcyV0Tr"}
-{"text":"a333","userId":"vI1GMkzBza5i82zj","_id":"xaDRAPTAzvcyV0Tr"}
-{"text":"1112","userId":"vI1GMkzBza5i82zj","_id":"0HzUsB3WPO0zvI97"}
-{"text":"t1","userId":"vI1GMkzBza5i82zj","_id":"0HzUsB3WPO0zvI97"}
-{"text":"t2","userId":"vI1GMkzBza5i82zj","_id":"5jiukIovSHq5rHhA"}
-{"_id":"RCdHQoGzBtGUgkjg","text":"t3","userId":"vI1GMkzBza5i82zj"}
-{"_id":"hPOTpXaZ1iCoth7j","text":"t4","userId":"vI1GMkzBza5i82zj"}
-{"_id":"tCc1ltDb8XRPJ2yn","text":"t5","userId":"vI1GMkzBza5i82zj"}
-{"text":"t6","userId":"vI1GMkzBza5i82zj","_id":"xaDRAPTAzvcyV0Tr"}
-{"text":"t7","userId":"vI1GMkzBza5i82zj","_id":"Q632hxHK4aleF4R4"}
-{"text":"t77","userId":"vI1GMkzBza5i82zj","_id":"VaQ7VtSfwtJm3pFn"}
+{"_id":"item001","name":"Savings Account","currency":"EUR","date_opened":"2025-01-15T00:00:00.000Z","ammount":5000,"userId":"vI1GMkzBza5i82zj"}
+{"_id":"item002","name":"Emergency Fund","currency":"EUR","date_opened":"2025-03-10T00:00:00.000Z","ammount":2500,"userId":"vI1GMkzBza5i82zj"}
+{"_id":"item003","name":"Daily Expenses","currency":"RON","date_opened":"2025-06-01T00:00:00.000Z","ammount":3500,"userId":"vI1GMkzBza5i82zj"}
+{"_id":"item004","name":"Travel Fund","currency":"USD","date_opened":"2025-08-20T00:00:00.000Z","ammount":1200,"userId":"vI1GMkzBza5i82zj"}
+{"_id":"item005","name":"Investment Account","currency":"EUR","date_opened":"2025-10-05T00:00:00.000Z","ammount":10000,"userId":"vI1GMkzBza5i82zj"}
+{"_id":"item003","name":"Daily Expenses","currency":"RON","date_opened":"Jun 1, 2025 00:00:00","ammount":3500.1,"userId":"vI1GMkzBza5i82zj"}
+{"_id":"item001","name":"Savings Account regele","currency":"EUR","date_opened":"Jan 15, 2025 00:00:00","ammount":5000,"userId":"vI1GMkzBza5i82zj"}
+{"name":"test 2003","currency":"USD","date_opened":"Nov 25, 2025 00:00:00","ammount":77,"userId":"vI1GMkzBza5i82zj","_id":"Yt8uUeViQ27mG7B9"}
+{"name":"test 2004","currency":"USD","date_opened":"Nov 25, 2025 00:00:00","ammount":77,"userId":"vI1GMkzBza5i82zj","_id":"Yt8uUeViQ27mG7B9"}

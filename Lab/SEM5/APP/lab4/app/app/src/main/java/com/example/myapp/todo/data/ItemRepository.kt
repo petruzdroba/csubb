@@ -1,3 +1,4 @@
+
 package com.example.myapp.todo.data
 
 import android.util.Log
@@ -30,11 +31,14 @@ class ItemRepository(
         Log.d(TAG, "refresh started")
         try {
             val items = itemService.find(authorization = getBearerToken())
+            Log.d(TAG, "Received ${items.size} items: $items")
+
             itemDao.deleteAll()
             items.forEach { itemDao.insert(it) }
-            Log.d(TAG, "refresh succeeded")
+
+            Log.d(TAG, "Items inserted into Room")
         } catch (e: Exception) {
-            Log.w(TAG, "refresh failed", e)
+            Log.e(TAG, "refresh failed", e)
         }
     }
 
@@ -44,7 +48,7 @@ class ItemRepository(
             getItemEvents().collect {
                 Log.d(TAG, "Item event collected $it")
                 if (it.isSuccess) {
-                    val itemEvent = it.getOrNull();
+                    val itemEvent = it.getOrNull()
                     when (itemEvent?.type) {
                         "created" -> handleItemCreated(itemEvent.payload)
                         "updated" -> handleItemUpdated(itemEvent.payload)
@@ -62,48 +66,56 @@ class ItemRepository(
         }
     }
 
-    suspend fun getItemEvents(): Flow<kotlin.Result<ItemEvent>> = callbackFlow {
+    suspend fun getItemEvents(): Flow<Result<ItemEvent>> = callbackFlow {
         Log.d(TAG, "getItemEvents started")
         itemWsClient.openSocket(
             onEvent = {
                 Log.d(TAG, "onEvent $it")
                 if (it != null) {
-                    trySend(kotlin.Result.success(it))
+                    trySend(Result.success(it))
                 }
             },
             onClosed = { close() },
-            onFailure = { close() });
+            onFailure = { close() }
+        )
         awaitClose { itemWsClient.closeSocket() }
     }
 
     suspend fun update(item: Item): Item {
         Log.d(TAG, "update $item...")
-        val updatedItem =
-            itemService.update(itemId = item._id, item = item, authorization = getBearerToken())
-        Log.d(TAG, "update $item succeeded")
+        val updatedItem = itemService.update(
+            itemId = item._id,
+            item = item,
+            authorization = getBearerToken()
+        )
         handleItemUpdated(updatedItem)
+        Log.d(TAG, "update succeeded")
         return updatedItem
     }
 
     suspend fun save(item: Item): Item {
         Log.d(TAG, "save $item...")
-        val createdItem = itemService.create(item = item, authorization = getBearerToken())
-        Log.d(TAG, "save $item succeeded")
+        val createdItem = itemService.create(
+            item = item,
+            authorization = getBearerToken()
+        )
         handleItemCreated(createdItem)
+        Log.d(TAG, "save succeeded")
         return createdItem
     }
 
     private suspend fun handleItemDeleted(item: Item) {
-        Log.d(TAG, "handleItemDeleted - todo $item")
+        Log.d(TAG, "handleItemDeleted $item")
+        itemDao.delete(item)
     }
 
     private suspend fun handleItemUpdated(item: Item) {
-        Log.d(TAG, "handleItemUpdated...")
+        Log.d(TAG, "handleItemUpdated $item")
         itemDao.update(item)
     }
 
     private suspend fun handleItemCreated(item: Item) {
-        Log.d(TAG, "handleItemCreated...")
+        Log.d(TAG, "handleItemCreated $item")
         itemDao.insert(item)
     }
 
