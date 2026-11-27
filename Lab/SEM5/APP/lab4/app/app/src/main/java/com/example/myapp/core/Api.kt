@@ -1,0 +1,23 @@
+package com.example.myapp.core
+
+import com.example.myapp.BuildConfig
+import com.google.gson.GsonBuilder
+import okhttp3.OkHttpClient
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+
+object Api {
+    private val url = BuildConfig.API_URL
+    private val httpUrl = "http://$url/"
+    val wsUrl = "ws://$url/"
+
+    private var gson = GsonBuilder().create()
+
+    val retrofit = Retrofit.Builder()
+        .baseUrl(httpUrl)
+        .addConverterFactory(GsonConverterFactory.create(gson))
+        .build()
+
+    val okHttpClient = OkHttpClient.Builder()
+        .build()
+}
