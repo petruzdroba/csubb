@@ -1,0 +1,6 @@
+S -> aS
+S -> aB
+B -> bB
+B -> c
+A -> a
+C -> Cd
