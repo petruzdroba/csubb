@@ -1,4 +1,3 @@
-
 package com.example.myapp.todo.data
 
 import android.util.Log
@@ -19,6 +18,8 @@ class ItemRepository(
     private val itemWsClient: ItemWsClient,
     private val itemDao: ItemDao
 ) {
+    private var token: String? = null
+
     val itemStream by lazy { itemDao.getAll() }
 
     init {
@@ -44,11 +45,20 @@ class ItemRepository(
 
     suspend fun openWsClient() {
         Log.d(TAG, "openWsClient")
+
+        val currentToken = token
+        if (currentToken.isNullOrEmpty()) {
+            Log.d(TAG, "WebSocket not started: token not available")
+            return
+        }
+
         withContext(Dispatchers.IO) {
-            getItemEvents().collect {
-                Log.d(TAG, "Item event collected $it")
-                if (it.isSuccess) {
-                    val itemEvent = it.getOrNull()
+            getItemEvents().collect { result ->
+                Log.d(TAG, "Item event collected $result")
+
+                if (result.isSuccess) {
+                    val itemEvent = result.getOrNull()
+
                     when (itemEvent?.type) {
                         "created" -> handleItemCreated(itemEvent.payload)
                         "updated" -> handleItemUpdated(itemEvent.payload)
@@ -61,6 +71,7 @@ class ItemRepository(
 
     suspend fun closeWsClient() {
         Log.d(TAG, "closeWsClient")
+
         withContext(Dispatchers.IO) {
             itemWsClient.closeSocket()
         }
@@ -68,39 +79,61 @@ class ItemRepository(
 
     suspend fun getItemEvents(): Flow<Result<ItemEvent>> = callbackFlow {
         Log.d(TAG, "getItemEvents started")
+
+        val currentToken = token
+        if (currentToken.isNullOrEmpty()) {
+            close(IllegalStateException("Cannot open WebSocket without a token"))
+            return@callbackFlow
+        }
+
         itemWsClient.openSocket(
-            onEvent = {
-                Log.d(TAG, "onEvent $it")
-                if (it != null) {
-                    trySend(Result.success(it))
+            token = currentToken,
+            onEvent = { itemEvent ->
+                Log.d(TAG, "onEvent $itemEvent")
+
+                if (itemEvent != null) {
+                    trySend(Result.success(itemEvent))
                 }
             },
-            onClosed = { close() },
-            onFailure = { close() }
+            onClosed = {
+                close()
+            },
+            onFailure = {
+                close()
+            }
         )
-        awaitClose { itemWsClient.closeSocket() }
+
+        awaitClose {
+            itemWsClient.closeSocket()
+        }
     }
 
     suspend fun update(item: Item): Item {
         Log.d(TAG, "update $item...")
+
         val updatedItem = itemService.update(
             itemId = item._id,
             item = item,
             authorization = getBearerToken()
         )
+
         handleItemUpdated(updatedItem)
         Log.d(TAG, "update succeeded")
+
         return updatedItem
     }
 
     suspend fun save(item: Item): Item {
         Log.d(TAG, "save $item...")
+
         val createdItem = itemService.create(
             item = item,
             authorization = getBearerToken()
         )
+
         handleItemCreated(createdItem)
         Log.d(TAG, "save succeeded")
+
         return createdItem
     }
 
@@ -124,6 +157,6 @@ class ItemRepository(
     }
 
     fun setToken(token: String) {
-        itemWsClient.authorize(token)
+        this.token = token
     }
 }

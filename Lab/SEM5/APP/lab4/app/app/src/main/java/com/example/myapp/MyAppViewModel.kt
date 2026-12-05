@@ -31,6 +31,10 @@ class MyAppViewModel(
 
     fun setToken(token: String) {
         itemRepository.setToken(token)
+
+        viewModelScope.launch {
+            itemRepository.openWsClient()
+        }
     }
 
     companion object {

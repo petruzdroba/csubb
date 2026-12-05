@@ -25,9 +25,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        lifecycleScope.launch {
-            (application as MyApplication).container.itemRepository.openWsClient()
-        }
+//        lifecycleScope.launch {
+//            (application as MyApplication).container.itemRepository.openWsClient()
+//        }
     }
 
     override fun onPause() {

@@ -19,6 +19,7 @@ val apiUrl = env.getProperty("API_URL")
 
 android {
     namespace = "com.example.myapp"
+
     compileSdk {
         version = release(36)
     }
@@ -33,6 +34,19 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "API_URL", "\"$apiUrl\"")
+    }
+
+    flavorDimensions += "installation"
+
+    productFlavors {
+        create("original") {
+            dimension = "installation"
+        }
+
+        create("second") {
+            dimension = "installation"
+            applicationIdSuffix = ".second"
+        }
     }
 
     buildTypes {
