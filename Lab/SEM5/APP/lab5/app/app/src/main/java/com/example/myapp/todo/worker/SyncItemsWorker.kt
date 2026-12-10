@@ -1,3 +1,4 @@
+
 package com.example.myapp.todo.worker
 
 import android.content.Context
@@ -6,6 +7,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.myapp.MyApplication
 import com.example.myapp.core.data.remote.Api
+import com.example.myapp.core.notifications.NotificationHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 
@@ -19,12 +21,10 @@ class SyncItemsWorker(
             val app = applicationContext as MyApplication
             val container = app.container
 
-            // No pending changes means there is nothing to synchronize.
             if (!container.itemRepository.hasPendingSync()) {
                 return Result.success()
             }
 
-            // Restore the saved authentication token.
             val preferences = container.userPreferencesRepository
                 .userPreferencesStream
                 .first()
@@ -36,20 +36,28 @@ class SyncItemsWorker(
 
             Api.tokenInterceptor.token = preferences.token
 
-            // Reuse the existing repository synchronization logic.
             container.itemRepository.syncPending()
 
             if (container.itemRepository.hasPendingSync()) {
                 Log.w(TAG, "Some items remain pending; retrying")
+
+                NotificationHelper.showSyncFailure(applicationContext)
+
                 Result.retry()
             } else {
                 Log.d(TAG, "Background synchronization completed")
+
+                NotificationHelper.showSyncSuccess(applicationContext)
+
                 Result.success()
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "Background synchronization failed", e)
+
+            NotificationHelper.showSyncFailure(applicationContext)
+
             Result.retry()
         }
     }
