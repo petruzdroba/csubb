@@ -18,6 +18,7 @@ package com.example.myapp
 import android.app.Application
 import android.util.Log
 import com.example.myapp.core.TAG
+import com.example.myapp.todo.worker.SyncWorkScheduler
 
 class MyApplication : Application() {
     lateinit var container: AppContainer
@@ -25,7 +26,10 @@ class MyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         Log.d(TAG, "init")
+
         container = AppContainer(this)
+
         container.startHealthMonitor()
+        SyncWorkScheduler.schedule(this)
     }
 }

@@ -51,6 +51,7 @@ class AppContainer(val context: Context) {
 
     val itemRepository: ItemRepository by lazy {
         ItemRepository(
+            context.applicationContext,
             itemService,
             itemWsClient,
             database.itemDao(),

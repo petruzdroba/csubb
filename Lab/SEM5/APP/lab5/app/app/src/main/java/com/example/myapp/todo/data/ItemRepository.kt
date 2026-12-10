@@ -21,8 +21,11 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import android.content.Context
+import com.example.myapp.todo.worker.SyncWorkScheduler
 
 class ItemRepository(
+    private val context: Context,
     private val itemService: ItemService,
     private val itemWsClient: ItemWsClient,
     private val itemDao: ItemDao,
@@ -48,6 +51,7 @@ class ItemRepository(
     private suspend fun updateItemsCache() {
         preferencesRepository.saveItemsCache(itemDao.getAllOnce())
     }
+
 
     suspend fun refresh() {
         Log.d(TAG, "refresh started")
@@ -105,6 +109,7 @@ class ItemRepository(
         if (!isServerAvailable()) {
             itemDao.insert(localItem)
             updateItemsCache()
+            scheduleBackgroundSync()
             Log.d(TAG, "save stored locally; server unavailable")
             return localItem
         }
@@ -129,6 +134,7 @@ class ItemRepository(
             Log.w(TAG, "save failed; storing item locally", e)
             itemDao.insert(localItem)
             updateItemsCache()
+            scheduleBackgroundSync()
             localItem
         }
     }
@@ -146,6 +152,7 @@ class ItemRepository(
         if (!isServerAvailable()) {
             itemDao.insert(updatedLocal)
             updateItemsCache()
+            scheduleBackgroundSync()
             Log.d(TAG, "update stored locally; server unavailable")
             return updatedLocal
         }
@@ -184,6 +191,7 @@ class ItemRepository(
             Log.w(TAG, "update failed; storing item locally", e)
             itemDao.insert(updatedLocal)
             updateItemsCache()
+            scheduleBackgroundSync()
             updatedLocal
         }
     }
@@ -203,6 +211,7 @@ class ItemRepository(
                 )
             )
             updateItemsCache()
+            scheduleBackgroundSync()
             Log.d(TAG, "delete marked pending; server unavailable")
             return
         }
@@ -226,15 +235,27 @@ class ItemRepository(
                     isDeleted = true
                 )
             )
+
+            scheduleBackgroundSync()
         }
 
         updateItemsCache()
     }
 
+    suspend fun hasPendingSync(): Boolean {
+        return itemDao.getPendingSync().isNotEmpty()
+    }
+
     suspend fun syncPending() {
-        if (!isServerAvailable()) return
+        if (!isServerAvailable()) {
+            Log.w(TAG, "Cannot sync: server unavailable")
+            return
+        }
+
         syncMutex.withLock {
             val pendingItems = itemDao.getPendingSync()
+
+            Log.d(TAG, "Starting sync: ${pendingItems.size} pending items")
 
             for (pending in pendingItems) {
                 val current = itemDao.findById(pending._id) ?: continue
@@ -249,6 +270,7 @@ class ItemRepository(
                                     authorization = getBearerToken()
                                 )
                             }
+
                             itemDao.deleteById(current._id)
                         }
 
@@ -281,15 +303,27 @@ class ItemRepository(
                         }
                     }
 
-                    Log.d(TAG, "Synced item ${current._id}")
+                    Log.d(TAG, "Successfully synced item ${current._id}")
+
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    Log.w(TAG, "Could not sync item ${current._id}", e)
+                    Log.e(
+                        TAG,
+                        "Sync failed for item ${current._id}: ${e.message}",
+                        e
+                    )
                 }
             }
 
             updateItemsCache()
+
+            val remaining = itemDao.getPendingSync()
+
+            Log.d(
+                TAG,
+                "Sync finished: ${remaining.size} pending items remain"
+            )
         }
     }
 
@@ -396,5 +430,9 @@ class ItemRepository(
         if (isServerAvailable()) {
             syncPending()
         }
+    }
+
+    private fun scheduleBackgroundSync() {
+        SyncWorkScheduler.enqueueNow(context)
     }
 }
